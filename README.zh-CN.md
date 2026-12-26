@@ -8,7 +8,7 @@
 > | 记忆引擎品牌     | **Memoweft**                                                                          |
 > | 技术理念         | **Living Memory**                                                                     |
 > | 当前冻结基线版本 | **Memoweft 3.1**（`Rust + SQLite + Local ONNX`）· 下一代：**Memoweft 3.2**            |
-> | 官方网站         | [weftmate.com](https://weftmate.com/)                                                 |
+> | 官方网站         | [memoweft.com](https://memoweft.com/)                                                 |
 >
 > **Memoweft 3.1 — `LongMemEval_S` 全量 500/500 官方冻结基线**
 >
