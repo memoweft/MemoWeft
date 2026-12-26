@@ -1,4 +1,26 @@
-# MemoWeft
+# Memoweft · Living Memory（`M-Weft / 织忆`）
+
+> **正式品牌与架构体系（2026）**
+>
+> | 层级             | 名称                                                                                  |
+> | :--------------- | :------------------------------------------------------------------------------------ |
+> | 产品品牌         | **M-Weft**（中文名：**织忆**）— [memoweft/M-Weft](https://github.com/memoweft/M-Weft) |
+> | 记忆引擎品牌     | **Memoweft**                                                                          |
+> | 技术理念         | **Living Memory**                                                                     |
+> | 当前冻结基线版本 | **Memoweft 3.1**（`Rust + SQLite + Local ONNX`）· 下一代：**Memoweft 3.2**            |
+> | 官方网站         | [weftmate.com](https://weftmate.com/)                                                 |
+>
+> **Memoweft 3.1 — `LongMemEval_S` 全量 500/500 官方冻结基线**
+>
+> - **总准确率 `86.20%`（`431/500`）** · **官方六类宏平均 `85.97%`** · 目标会话命中 **`98.94%`**（全目标会话覆盖 **`94.68%`**）
+> - **`$0.00` 写入大模型开销**（纯本地 Rust + SQLite WAL/FTS5 + 300M CPU ONNX `embeddinggemma-300m-q4`），零泄漏中性会话 ID，原版 `gpt-4o-2024-08-06` 官方裁判。
+> - 源码与可复现评测：[Memoweft 3.1 评测报告](https://github.com/memoweft/M-Weft/blob/memoweft-3.1-baseline/docs/benchmarks/memoweft-3.1-longmemeval-s.md) · [可复现脚手架与 500 题原始日志](https://github.com/memoweft/M-Weft/tree/memoweft-3.1-baseline/eval/longmemeval-s) · [纯 Rust 引擎源码（`crates/weft-memory`）](https://github.com/memoweft/M-Weft/tree/main/crates/weft-memory)
+>
+> **兼容说明（`MemoWeft 2.0`）**：本仓库 `main` 分支与 [`v2`](https://github.com/memoweft/MemoWeft/tree/v2) 保护分支继续完整保留原有 TypeScript（`npm install memoweft`）、MCP Server、各 SDK 适配器与 Python Hermes Provider（`py/`）代码，确保已有引用与集成零破坏。独立解耦的纯 Rust `memoweft` Crate 与 MCP Server 计划在 **Memoweft 3.2** 稳定后正式回迁发布。
+
+---
+
+## MemoWeft 2.0（原 TypeScript & Python SDK）
 
 MemoWeft 是面向 AI 应用的 local-first（本地优先）记忆引擎。它把 Evidence（原始证据）、派生 World 对象、provenance（来源链）、revision（修订）、纠正、撤回、权限状态和可迁移数据分别保存，让宿主能够解释“记住了什么、为什么记住”。
 
