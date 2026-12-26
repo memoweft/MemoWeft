@@ -8,7 +8,7 @@
 > | Memory Engine Brand     | **Memoweft**                                                                |
 > | Technical Philosophy    | **Living Memory**                                                           |
 > | Current Frozen Baseline | **Memoweft 3.1** (`Rust + SQLite + Local ONNX`) · Next: **Memoweft 3.2**    |
-> | Official Website        | [weftmate.com](https://weftmate.com/)                                       |
+> | Official Website        | [memoweft.com](https://memoweft.com/)                                       |
 >
 > **Memoweft 3.1 — Official `LongMemEval_S` (500/500) Frozen Baseline**
 >
