@@ -2,15 +2,16 @@
 
 > **正式品牌与架构体系（2026）**
 >
-> | 层级 | 名称 |
-> | :--- | :--- |
-> | 产品品牌 | **M-Weft**（中文名：**织忆**）— [memoweft/M-Weft](https://github.com/memoweft/M-Weft) |
-> | 记忆引擎品牌 | **Memoweft** |
-> | 技术理念 | **Living Memory** |
-> | 当前冻结基线版本 | **Memoweft 3.1**（`Rust + SQLite + Local ONNX`）· 下一代：**Memoweft 3.2** |
-> | 官方网站 | [weftmate.com](https://weftmate.com/) |
+> | 层级             | 名称                                                                                  |
+> | :--------------- | :------------------------------------------------------------------------------------ |
+> | 产品品牌         | **M-Weft**（中文名：**织忆**）— [memoweft/M-Weft](https://github.com/memoweft/M-Weft) |
+> | 记忆引擎品牌     | **Memoweft**                                                                          |
+> | 技术理念         | **Living Memory**                                                                     |
+> | 当前冻结基线版本 | **Memoweft 3.1**（`Rust + SQLite + Local ONNX`）· 下一代：**Memoweft 3.2**            |
+> | 官方网站         | [weftmate.com](https://weftmate.com/)                                                 |
 >
 > **Memoweft 3.1 — `LongMemEval_S` 全量 500/500 官方冻结基线**
+>
 > - **总准确率 `86.20%`（`431/500`）** · **官方六类宏平均 `85.97%`** · 目标会话命中 **`98.94%`**（全目标会话覆盖 **`94.68%`**）
 > - **`$0.00` 写入大模型开销**（纯本地 Rust + SQLite WAL/FTS5 + 300M CPU ONNX `embeddinggemma-300m-q4`），零泄漏中性会话 ID，原版 `gpt-4o-2024-08-06` 官方裁判。
 > - 源码与可复现评测：[Memoweft 3.1 评测报告](https://github.com/memoweft/M-Weft/blob/memoweft-3.1-baseline/docs/benchmarks/memoweft-3.1-longmemeval-s.md) · [可复现脚手架与 500 题原始日志](https://github.com/memoweft/M-Weft/tree/memoweft-3.1-baseline/eval/longmemeval-s) · [纯 Rust 引擎源码（`crates/weft-memory`）](https://github.com/memoweft/M-Weft/tree/main/crates/weft-memory)

@@ -2,15 +2,16 @@
 
 > **Official Ecosystem & Architecture (2026)**
 >
-> | Layer | Name |
-> | :--- | :--- |
-> | Product Brand | **M-Weft** (`织忆`) — [memoweft/M-Weft](https://github.com/memoweft/M-Weft) |
-> | Memory Engine Brand | **Memoweft** |
-> | Technical Philosophy | **Living Memory** |
-> | Current Frozen Baseline | **Memoweft 3.1** (`Rust + SQLite + Local ONNX`) · Next: **Memoweft 3.2** |
-> | Official Website | [weftmate.com](https://weftmate.com/) |
+> | Layer                   | Name                                                                        |
+> | :---------------------- | :-------------------------------------------------------------------------- |
+> | Product Brand           | **M-Weft** (`织忆`) — [memoweft/M-Weft](https://github.com/memoweft/M-Weft) |
+> | Memory Engine Brand     | **Memoweft**                                                                |
+> | Technical Philosophy    | **Living Memory**                                                           |
+> | Current Frozen Baseline | **Memoweft 3.1** (`Rust + SQLite + Local ONNX`) · Next: **Memoweft 3.2**    |
+> | Official Website        | [weftmate.com](https://weftmate.com/)                                       |
 >
 > **Memoweft 3.1 — Official `LongMemEval_S` (500/500) Frozen Baseline**
+>
 > - **`86.20%` Overall (`431/500`)** · **`85.97%` Official 6-Task Macro-Average** · **`98.94%`** gold session hit (**`94.68%`** all-gold coverage)
 > - **`$0.00` Write-Time LLM Tax** (100% local Rust + SQLite WAL/FTS5 + 300M CPU ONNX `embeddinggemma-300m-q4`), **0-leak neutral session IDs**, verbatim official `gpt-4o-2024-08-06` judge.
 > - Source & Reproducible Benchmark: [Memoweft 3.1 Report](https://github.com/memoweft/M-Weft/blob/memoweft-3.1-baseline/docs/benchmarks/memoweft-3.1-longmemeval-s.md) · [Reproducible Harness & 500-Q Logs](https://github.com/memoweft/M-Weft/tree/memoweft-3.1-baseline/eval/longmemeval-s) · [Pure-Rust Engine (`crates/weft-memory`)](https://github.com/memoweft/M-Weft/tree/main/crates/weft-memory)
