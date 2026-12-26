@@ -5,7 +5,7 @@
 **面向 AI 智能体的本地优先长期记忆引擎 — Rust + SQLite + 本地 CPU ONNX，写入阶段 `$0` 大模型开销。**
 
 [![CI](https://github.com/memoweft/M-Weft/actions/workflows/ci.yml/badge.svg)](https://github.com/memoweft/M-Weft/actions/workflows/ci.yml)
-[![LongMemEval_S](<https://img.shields.io/badge/LongMemEval__S-86.20%25%20(431%2F500)-1a7f37?style=flat>)](./benchmarks/memoweft-3.1-longmemeval-s.json)
+[![LongMemEval_S](https://img.shields.io/badge/LongMemEval__S-86.20%25%20%28431%2F500%29-1a7f37?style=flat)](./benchmarks/memoweft-3.1-longmemeval-s.json)
 [![npm](https://img.shields.io/npm/v/memoweft?label=npm%20v2&color=0969da)](https://www.npmjs.com/package/memoweft)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7781.svg)](./LICENSE)
 
