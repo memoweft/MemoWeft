@@ -2,124 +2,153 @@
 
 # Memoweft
 
-**面向 AI 智能体的本地优先长期记忆引擎 — Rust + SQLite + 本地 CPU ONNX，写入阶段 `$0` 大模型开销。**
+**能够记住原话，也能够随着理解而演化的本地优先长期记忆引擎。**  
+原话入库零大模型调用 · 本地混合检索 · 可选后台认知演化
 
 [![CI](https://github.com/memoweft/M-Weft/actions/workflows/ci.yml/badge.svg)](https://github.com/memoweft/M-Weft/actions/workflows/ci.yml)
-[![LongMemEval_S](https://img.shields.io/badge/LongMemEval__S-86.20%25%20%28431%2F500%29-1a7f37?style=flat)](./benchmarks/memoweft-3.1-longmemeval-s.json)
-[![npm](https://img.shields.io/npm/v/memoweft?label=npm%20v2&color=0969da)](https://www.npmjs.com/package/memoweft)
+[![LongMemEval-S Standard](https://img.shields.io/badge/LongMemEval--S%20Standard-92.0%25%20%28460%2F500%29-0969da?style=flat)](./benchmarks/memoweft-3.1.3-longmemeval-s.json)
+[![LongMemEval-S Deep Recall](https://img.shields.io/badge/Deep%20Recall-92.8%25%20%28464%2F500%29-1a7f37?style=flat)](./benchmarks/memoweft-3.1.3-longmemeval-s.json)
+[![Write-Time LLM](https://img.shields.io/badge/原话入库-0%20次大模型调用-24292f?style=flat)](#三层架构)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7781.svg)](./LICENSE)
 
-[官网](https://memoweft.com/) · [M-Weft 客户端](https://github.com/memoweft/M-Weft) · [完整评测报告](https://github.com/memoweft/M-Weft/blob/memoweft-3.1-baseline/docs/benchmarks/memoweft-3.1-longmemeval-s.md) · [原始 JSON](./benchmarks/memoweft-3.1-longmemeval-s.json) · [English](./README.md)
+[官网](https://memoweft.com/memoweft.html) · [M-Weft 客户端](https://github.com/memoweft/M-Weft) · [3.1.3 基准 JSON](./benchmarks/memoweft-3.1.3-longmemeval-s.json) · [3.1 历史基线 JSON](./benchmarks/memoweft-3.1-longmemeval-s.json) · [English](./README.md)
 
 </div>
 
-Memoweft 是个人 AI 工作空间 [M-Weft（织忆）](https://github.com/memoweft/M-Weft) 内置的 **Living Memory** 长期记忆引擎。它把对话原始证据、派生认知、修订链和遗忘墓碑统一保存在单文件本地 SQLite 中，不依赖云端向量库，写入阶段也无需逐轮烧大模型做摘要。
+**Memoweft 3.1.3 在 LongMemEval-S 全量 500 题上，Standard 默认档达到 92.0%（460/500），Deep Recall 深度档达到 92.8%（464/500），写入阶段 0 次大模型调用。**  
+评测采用 LongMemEval 官方评测协议及原版 `gpt-4o-2024-08-06` 裁判，由 Gemini Helium（`low` 思考）作答，后台认知演化全程关闭。
+
+Memoweft 是个人 AI 工作空间 [M-Weft（织忆）](https://github.com/memoweft/M-Weft) 内置的 **Living Memory** 长期记忆引擎，同时提供纯 Rust 独立 MCP 服务端 **`memoweft-mcp`**。所有对话原话保存在单文件本地 SQLite 中，由 FTS5 全文检索与本地 300M CPU ONNX 向量共同索引，把原始证据、派生认知、修订历史、权限边界与遗忘墓碑严格分离。
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/memoweft-3.1-longmemeval-dark.svg">
-    <img src="./assets/memoweft-3.1-longmemeval-light.svg" alt="Memoweft 3.1 LongMemEval_S 500/500 评测结果" width="840">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/memoweft-3.1.3-longmemeval-dark.svg">
+    <img src="./assets/memoweft-3.1.3-longmemeval-light.svg" alt="Memoweft 3.1.3 LongMemEval-S 500/500 评测结果" width="840">
   </picture>
 </p>
 
-## 评测基线 — LongMemEval_S（全量 500 / 500）
+## 三层架构
 
-**Memoweft 3.1**（`Rust + SQLite WAL/FTS5 + 本地 300M CPU ONNX embeddinggemma-300m-q4`）在完整 500 题 `LongMemEval_S Cleaned`（每题约 48 场会话、约 115k tokens，零预过滤）上的冻结基线：
-
-### 核心指标
-
-| 指标                                       |        Memoweft 3.1         | 说明                                             |
-| :----------------------------------------- | :-------------------------: | :----------------------------------------------- |
-| **总准确率（Micro，500/500）**             |  **86.20%**（`431 / 500`）  | 500 题全量计分，0 跳题，0 人工改判               |
-| **官方六类宏平均**                         |         **85.97%**          | `print_qa_metrics.py` 官方口径                   |
-| **拒答题准确率（`_abs`）**                 |   **80.00%**（`24 / 30`）   | 历史中未提及的问题                               |
-| **目标会话命中率（470 道可回答题）**       |  **98.94%**（`465 / 470`）  | 首轮 Top-8 即达 `97.23%`（`457 / 470`）          |
-| **全目标会话覆盖率（470 道可回答题）**     |  **94.68%**（`445 / 470`）  | 首轮 Top-8：`89.15%`（`419 / 470`）              |
-| **命中目标会话或关键原话**                 |  **99.79%**（`469 / 470`）  | 500 题中仅 1 题完全漏召（`1c0ddc50`）            |
-| **写入阶段（Ingestion）LLM 费用**          |          **$0.00**          | 零写入大模型调用，纯本地 Rust + CPU ONNX         |
-| **问答 + 裁判 API 估算费用（500 题合计）** | **$9.20**（`$0.0184` / 题） | 含提示词缓存折后 `$8.59`（`gpt-5.5` + `gpt-4o`） |
-
-### 分题型成绩
-
-| 题型                                       | 官方 6 大类口径（含 `_abs`） |    非 `_abs` 独立口径     |
-| :----------------------------------------- | :--------------------------: | :-----------------------: |
-| `single-session-user`（单次用户事实）      |   **98.57%**（`69 / 70`）    |  **98.44%**（`63 / 64`）  |
-| `single-session-assistant`（单次助手信息） |   **92.86%**（`52 / 56`）    |  **92.86%**（`52 / 56`）  |
-| `knowledge-update`（知识更新）             |   **89.74%**（`70 / 78`）    |  **91.67%**（`66 / 72`）  |
-| `temporal-reasoning`（时间推理）           |  **86.47%**（`115 / 133`）   | **87.40%**（`111 / 127`） |
-| `multi-session`（跨会话聚合）              |  **78.20%**（`104 / 133`）   | **77.69%**（`94 / 121`）  |
-| `single-session-preference`（偏好推荐）    |   **70.00%**（`21 / 30`）    |  **70.00%**（`21 / 30`）  |
-| `abstention`（30 道拒答题）                |  _(按官方口径计入上方任务)_  |  **80.00%**（`24 / 30`）  |
-
-### 评测条件与运行数据
-
-- **零泄漏中性 ID**：入库前将数据集全部 `answer_*` / `ultrachat_*` / `sharegpt_*` 前缀强制重映射为 `session_001..session_NNN`（所有者 `eval-000..499`），全量审计 0 泄漏。
-- **官方原版裁判**：逐字采用 `xiaowu0162/LongMemEval/src/evaluation/evaluate_qa.py` 提示词与 `gpt-4o-2024-08-06`（`temperature=0.0`，`max_tokens=16`）。
-- **主动记忆通道**：阅读模型（`gpt-5.5`）仅在 `25.80%`（`129 / 500`）的题目中调用了 `memory_search` / `session_window`（均值 `0.58` 次/题；`tools=0` 准确率 `90.84%`，`tools>0` 准确率 `72.87%`）。
-- **本地 CPU 耗时（4 并发）**：每题约 48 场会话入库均值 `0.96s`；召回孤立最低 `114.58ms`（4 并发建索引争抢下均值 `393.61ms`）；500 题总墙钟 `4 小时 24 分钟`。
-- **可审计原始数据**：
-  - 本仓库结构化汇总 JSON（含 7 维归因）：[benchmarks/memoweft-3.1-longmemeval-s.json](./benchmarks/memoweft-3.1-longmemeval-s.json)
-  - 500 题逐题判定日志（`results.jsonl`）与复现脚本：[memoweft/M-Weft (`memoweft-3.1-baseline`)](https://github.com/memoweft/M-Weft/tree/memoweft-3.1-baseline/eval/longmemeval-s)
-  - 完整错题剖析报告：[memoweft-3.1-longmemeval-s.md](https://github.com/memoweft/M-Weft/blob/memoweft-3.1-baseline/docs/benchmarks/memoweft-3.1-longmemeval-s.md)
-
-## 架构概览
+即使完全不启用生成式大模型参与记忆整理，Memoweft 依然具备完整的基础存储、本地混合索引与主动回忆能力；后台认知演化作为独立可选层叠加在原始证据之上，绝不篡改或覆盖原话。
 
 ```text
-对话原文 ──► SQLite WAL（原话证据 + 会话片段 + FTS5）──► 本地 CPU ONNX（300M Q4）+ 关联图
-                                                                │
-最终回复 ◄── 阅读模型 ◄── memory_search / session_window ◄── 混合排序器（BM25 + 向量 + 图谱 + 时效）
+第一层 · 原始记忆层（Evidence Layer，原话入库零大模型调用）
+  对话原话 ──► SQLite WAL（原话证据 + FTS5） ──► 本地 300M CPU ONNX + 关联图谱
+                                                         │
+第二层 · 认知演化层（Cognitive Layer，后台可选）           ├──► World Compiler / 认知修订 /
+  临时例外防误覆盖 · 证据权限交集传播 · 可审查回退         │    后台反思归纳
+                                                         ▼
+第三层 · 主动回忆层（Recall Layer：Standard 默认 / Deep Recall 按需）
+  阅读模型 ◄── RecallPacket v3（邻近轮次展开、弹性字符预算、排除已读会话、日期区间、批量会话窗）
 ```
 
-- **零写入大模型税**：不在写入阶段逐轮调用 LLM 抽图谱或做压缩，原话无损落盘，依靠 SQLite FTS5 与本地 300M 量化 CPU 向量模型（`embeddinggemma-300m-q4`）建索引。
-- **两段式主动记忆通道**：首轮混合召回直接给出高相关片段与候选会话 ID；仅当涉及跨会话计数、时间线排序或上下文查证时，模型按需通过 `session_window(sessionId)` 展开完整相邻轮次。
-- **证据优先的 Living Memory**：原始证据、派生认知、修订链与遗忘墓碑严格分离，支持本地/云端权限分层与原子级联遗忘。
+| 层级 | 核心职责 | 技术实现 | 是否依赖生成式大模型 | 大模型 API 费用 |
+| :--- | :--- | :--- | :---: | :--- |
+| **1. 原始记忆层** | 忠实保存发生过的原话、时间与来源 | Rust + SQLite WAL + FTS5 + 本地 CPU ONNX（`embeddinggemma-300m-q4`） | **不依赖** | **`$0`** *（仍含本地 CPU/存储开销）* |
+| **2. 认知演化层** _(可选)_ | 提炼长期偏好、事实修订、临时例外与个人画像 | World Compiler + Rust 校验器 + 后台空闲反思 | 可选（本地或云端） | 取决于所配模型 |
+| **3. 主动回忆层** | 按预算组织完整证据并交给阅读模型作答 | 混合检索 + `RecallPacket v3`（`Standard` 默认 / `Deep Recall` 按需） | 检索不依赖 · 回答依赖 | 取决于阅读模型（3.1.3 默认档约 `$0.0102/题`） |
 
-## 复现 500/500 基线
+## 评测基准 — LongMemEval-S（全量 500 / 500）
+
+在完整 500 题 `LongMemEval-S Cleaned`（每题约 48 场会话 / 约 115k tokens，零预过滤、零跳题、零人工改判）上实测，严格遵循上游 [`evaluate_qa.py`](https://github.com/xiaowu0162/LongMemEval/blob/main/src/evaluation/evaluate_qa.py) 与 [`print_qa_metrics.py`](https://github.com/xiaowu0162/LongMemEval/blob/main/src/evaluation/print_qa_metrics.py) 协议与计分口径。
+
+### 冻结版本核心对比
+
+| 指标 | **Memoweft 3.1.3 Standard** _(默认档)_ | **Memoweft 3.1.3 Deep Recall** _(按需深查)_ | Memoweft 3.1 _(历史冻结基线)_ |
+| :--- | :---: | :---: | :---: |
+| **总准确率（500 / 500）** | **92.00%**（`460 / 500`） | **92.80%**（`464 / 500`） | 86.20%（`431 / 500`） |
+| **官方六类宏平均** | **91.40%** | **92.47%** | 85.97% |
+| **非拒答题准确率（470 题）** | **91.91%**（`432 / 470`） | **92.98%**（`437 / 470`） | 86.60%（`407 / 470`） |
+| **拒答题准确率（`_abs`，30 题）** | **93.33%**（`28 / 30`） | **90.00%**（`27 / 30`） | 80.00%（`24 / 30`） |
+| **目标会话命中率（470 可答）** | **99.36%**（`467 / 470`） | **99.57%**（`468 / 470`） | 98.94%（`465 / 470`） |
+| **全目标会话覆盖率（470 可答）** | **96.60%**（`454 / 470`） | **97.23%**（`457 / 470`） | 94.68%（`445 / 470`） |
+| **写入阶段 LLM 调用 / 费用** | **0 次（`$0.00`）** | **0 次（`$0.00`）** | 0 次（`$0.00`） |
+| **后台认知演化** | 关闭 | 关闭 | 关闭 |
+| **读时预算（邻近轮 / 字符 / 工具）** | `ct=1` · `9,500` 字 · `3` 轮 | `ct=2` · `20,000` 字 · `6` 轮 | `ct=0` · `7,600` 字 · `3` 轮 |
+| **平均输入 Token / 主动工具调用** | `6,520` · `0.458` 次 | `9,333`（`1.43×`）· `0.340` 次 | — |
+| **阅读模型（Reader）** | `gemini-helium`（`low` 思考） | `gemini-helium`（`low` 思考） | `gpt-5.5` |
+| **Reader 净费用（500 题合计 / 每题）** | **`$5.08`**（约 `$0.0102 / 题`） | **`$6.88`**（约 `$0.0138 / 题`） | `$8.59`（含裁判） |
+| **裁判模型与参数** | `gpt-4o-2024-08-06`（`T=0, max=10`） | `gpt-4o-2024-08-06`（`T=0, max=10`） | `gpt-4o-2024-08-06`（`T=0, max=16`） |
+
+> **口径边界说明**：3.1 与 3.1.3 更换了阅读模型（`gpt-5.5` → `gemini-helium`），因此 `86.20% → 92.00%` 同时包含记忆引擎升级与阅读模型变化，不作为纯单变量增益宣传。3.1.3 内部 Standard 与 Deep Recall 为严格同库同模型配对评测（两档均对 `451`、均错 `27`、Deep 修好 `13`、退化 `9`，净增 `+4` 题，双侧精确 McNemar 检验 `p = 0.5235`）。
+
+### 分题型成绩（Memoweft 3.1.3）
+
+| 题型 | 题数 | Standard（独立口径） | Deep Recall（独立口径） | 官方 6 大类口径（Standard / Deep） |
+| :--- | :---: | :---: | :---: | :---: |
+| `single-session-user`（单次用户事实） | 64 | **96.88%**（`62 / 64`） | **100.00%**（`64 / 64`） | `97.14%`（`68/70`）/ **`100.00%`**（`70/70`） |
+| `knowledge-update`（知识更新） | 72 | **98.61%**（`71 / 72`） | **97.22%**（`70 / 72`） | `98.72%`（`77/78`）/ `97.44%`（`76/78`） |
+| `abstention`（拒答能力 `_abs`） | 30 | **93.33%**（`28 / 30`） | **90.00%**（`27 / 30`） | _(按官方口径计入上方 6 类)_ |
+| `temporal-reasoning`（时间推理） | 127 | **92.13%**（`117 / 127`） | **94.49%**（`120 / 127`） | `92.48%`（`123/133`）/ **`93.98%`**（`125/133`） |
+| `multi-session`（跨会话聚合） | 121 | **90.08%**（`109 / 121`） | **90.08%**（`109 / 121`） | `89.47%`（`119/133`）/ `89.47%`（`119/133`） |
+| `single-session-preference`（偏好推荐） | 30 | **86.67%**（`26 / 30`） | **90.00%**（`27 / 30`） | `86.67%`（`26/30`）/ **`90.00%`**（`27/30`） |
+| `single-session-assistant`（回忆助手发言） | 56 | **83.93%**（`47 / 56`） | **83.93%**（`47 / 56`） | `83.93%`（`47/56`）/ `83.93%`（`47/56`） |
+
+**跨会话聚合按所需证据会话数拆解（121 道非拒答题）：**
+- **2 场（75 题）**：Standard **97.33%**（`73/75`）· Deep Recall **96.00%**（`72/75`）
+- **3 场（24 题）**：Standard **79.17%**（`19/24`）· Deep Recall **87.50%**（`21/24`）
+- **4 场（16 题）**：Standard **75.00%**（`12/16`）· Deep Recall **75.00%**（`12/16`）
+- **5 场（6 题）**：Standard **83.33%**（`5/6`）· Deep Recall **66.67%**（`4/6`）
+
+### 评测审计与纯离线中文套件
+
+- **防泄漏与中性 ID**：入库前统一映射为 `session_001..session_NNN`，已保存回答、召回预览与工具记录中均未发现原始数据集前缀泄漏。
+- **原版裁判参数**：`gpt-4o-2024-08-06`，`temperature = 0.0`，`max_tokens = 10`（1,000 次判决最大实际输出仅 `2` tokens，裁判总费 `$0.5203`）。
+- **成本边界透明**：写入阶段零 LLM 调用指零写入大模型 API 费用，本地 CPU 索引与存储开销以及读取/裁判阶段云端模型费用仍然存在。
+- **纯离线中文日常集（`zh-daily-v1`，60 题，本地 `Qwen4-35B-A3B`）**：Standard **88.3%**（`53/60`）· Deep Recall **93.3%**（`56/60`），全程 0 联网。
+- **机读原始汇总**：[benchmarks/memoweft-3.1.3-longmemeval-s.json](./benchmarks/memoweft-3.1.3-longmemeval-s.json) · [benchmarks/memoweft-3.1-longmemeval-s.json](./benchmarks/memoweft-3.1-longmemeval-s.json)
+
+## 快速上手 — 纯 Rust 独立 MCP 服务端（`memoweft-mcp`）
+
+`memoweft-mcp` 是零 Python / 零 Node 依赖的单二进制 stdio MCP 服务端，严格开放 **9 工具安全白名单**（6 只读 + 3 非破坏性写入），支持 Claude Code、Claude Desktop、Cursor、Codex CLI 与本地模型宿主。
+
+- **默认防注入与隐私隔离**：刻意剔除 `delete / forget / reset / export` 等破坏性工具；所有 MCP 写入默认 `allowCloudRead = false`；`--tier cloud` 硬锁云端可见层不可被工具参数提权；`stdout` 保持 100% 纯 JSON-RPC 2.0 协议流。
+- **3.1.3 读时原语**：`memoweft_recall` 支持 `contextTurns`（`0..=2`，默认 `1`）、`charBudget`（`4000..=28000`，默认 `9500`，Deep Recall 可设 `20000`）、`excludeSessionIds` 与含端点日期区间 `after` / `before`；`memoweft_session_window` 支持单次最多 5 会话批量读取。
 
 ```bash
-git clone --branch memoweft-3.1-baseline https://github.com/memoweft/M-Weft.git
+# 从源码编译（需 Rust 工具链）
+git clone https://github.com/memoweft/M-Weft.git
 cd M-Weft
-cargo build --release -p weft-bench
+cargo build --release -p memoweft-mcp
 
-# 离线复核已冻结的 500/500 原始日志（零 API 费用）：
-python eval/longmemeval-s/analyze_longmemeval_s_500.py \
-  --jsonl eval/longmemeval-s/baselines/memoweft-3.1/results.jsonl \
-  --out /tmp/memoweft_3.1_check.json
-
-# 端到端全量重跑（需准备 longmemeval_s_cleaned.json 与 OPENAI_API_KEY）：
-python eval/longmemeval-s/run_longmemeval_s_500.py \
-  --dataset /path/to/longmemeval_s_cleaned.json \
-  --data-dir /path/to/mweft-runtime-data \
-  --model gpt-5.5 --judge-model gpt-4o-2024-08-06 --workers 4
+# 一行接入 Claude Code（--tier cloud 锁定云端可见层，保护本地隐私）
+claude mcp add memoweft -- /path/to/memoweft-mcp \
+  --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
 ```
 
-## 仓库与版本对应
-
-| 组件                               | 版本                 | 技术栈                              | 位置                                                                                                    |
-| :--------------------------------- | :------------------- | :---------------------------------- | :------------------------------------------------------------------------------------------------------ |
-| **Memoweft**（记忆引擎）           | **3.1** _(冻结基线)_ | Rust + SQLite + Local ONNX          | [`memoweft/M-Weft/crates/weft-memory`](https://github.com/memoweft/M-Weft/tree/main/crates/weft-memory) |
-| **M-Weft（织忆）**（桌面与移动端） | 活跃开发             | Rust + Tauri / Android Compose      | [`memoweft/M-Weft`](https://github.com/memoweft/M-Weft)                                                 |
-| **MemoWeft 2.0**（旧版 SDK）       | `2.0.0` _(兼容维护)_ | TypeScript (`npm`) + Python (`py/`) | 本仓库（`main` 与 [`v2`](https://github.com/memoweft/MemoWeft/tree/v2) 分支）                           |
-
-## 下一代：Memoweft 3.2
-
-对 500 题全部 69 道错题的归因表明，**63 道可回答错题中有 51 道已找齐全部目标会话**。Memoweft 3.2 将保持相同的本地 300M ONNX + SQLite 轻量底座，重点推进四项读时结构化升级：
-
-1. **相关度筛选与时间轴呈现分离**，消除 `knowledge-update` 和 `temporal-reasoning` 中的旧事实首位干扰。
-2. **显式区分用户事实与历史助手建议**，降低错误前提与参考估计引发的拒答误判。
-3. **查询词居中预览与多会话批量 `session_window`**，补强 `multi-session` 盘点与聚合完整度。
-4. **整句边界摘录对齐**，并在稳定后发布独立的纯 Rust Crate 与 MCP Server。
-
-## 旧版 MemoWeft 2.0（TypeScript 与 Python）
-
-原有的 TypeScript 库（`npm install memoweft`）、MCP Server（`packages/mcp-server`）、各主流框架适配器以及 Python Hermes Provider（`py/`，`hermes_agent.memory_providers`）继续完整保留在 `main` 与 [`v2`](https://github.com/memoweft/MemoWeft/tree/v2) 分支，保持向后兼容。
-
-```bash
-npm install memoweft
+```json
+{
+  "mcpServers": {
+    "memoweft": {
+      "command": "/path/to/memoweft-mcp",
+      "args": ["--data-dir", "/path/to/.memoweft", "--owner", "you", "--tier", "local"]
+    }
+  }
+}
 ```
 
-Node 24 使用内置 SQLite 路径；Node 20 与 Node 22 使用可选的 `better-sqlite3` 驱动。完整的 2.0 记忆合同、重启恢复与观察源生命周期说明已归档至 [docs/V2-CONTRACTS.zh-CN.md](./docs/V2-CONTRACTS.zh-CN.md)。
+## 模式定位与 3.2 下一步
 
-## 许可证
+| 运行模式 | 产品定位 | 默认策略 |
+| :--- | :--- | :--- |
+| **Standard**（`ct=1`，9,500 字） | 日常记忆、普通聊天、自动回忆 | **默认开启** |
+| **Deep Recall**（`ct=2`，20,000 字） | 复杂时间线、长历史、用户明确要求仔细查找 | **按需使用** |
+| **认知演化**（Cognitive Evolution） | 长期画像、事实更新、偏好演变、临时例外、计划与归属 | **独立可选层** |
 
-遵循 [MIT License](./LICENSE)。
+**Memoweft 3.2 下一阶段重点（3.1.3 作为冻结基线保留不动）**：
+1. **原文完整送达**：对 27 道两档共同错题的复盘显示，25 道可答共同错题里已有 **21 道（84%）** 找齐了全部目标会话，而 `single-session-assistant` 的 8 道共同错题中有 3 道源自评测入库适配器对 `precedingAi` 的 500 字符截断，另有 2 道长助手回复存在下游截断。3.2 将逐层审计写入到 Reader 可见上下文的全部截断边界，并引入轮次级 `has_answer` 可见率指标。
+2. **后台认知演化独立打磨**：在可靠原始记忆底座之上，专注解决事实修订、临时例外保护、证据权限交集传播与可回退的个人画像演化。
+
+## 仓库与旧版 v2 SDK
+
+| 组件 | 版本 | 技术栈 | 仓库位置 |
+| :--- | :--- | :--- | :--- |
+| **Memoweft**（记忆引擎与 MCP） | **3.1.3** _(冻结基线)_ | Rust + SQLite + 本地 ONNX | [`memoweft/M-Weft/crates/weft-memory`](https://github.com/memoweft/M-Weft/tree/main/crates/weft-memory) · [`crates/memoweft-mcp`](https://github.com/memoweft/M-Weft/tree/main/crates/memoweft-mcp) |
+| **M-Weft（织忆）**（桌面与移动客户端） | 活跃开发 | 纯 Rust + Tauri / Android Compose | [`memoweft/M-Weft`](https://github.com/memoweft/M-Weft) |
+| **MemoWeft 2.0**（旧版 SDK） | `2.0.0` _(维护期)_ | TypeScript（`npm`）+ Python（`py/`） | 本仓库 `main` 与 [`v2`](https://github.com/memoweft/MemoWeft/tree/v2) 分支 |
+
+既有 TypeScript 包（`npm install memoweft`）与 Python Hermes Provider（`py/`）保持兼容维护，详见 [docs/V2-CONTRACTS.zh-CN.md](./docs/V2-CONTRACTS.zh-CN.md)。
+
+## 许可协议
+
+基于 [MIT License](./LICENSE) 开源。
