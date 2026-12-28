@@ -42,11 +42,11 @@ Layer 3 · Active Recall Layer (Standard / Deep Recall)
   LLM Reader ◄── RecallPacket v3 (contextTurns, charBudget, excludeSessionIds, after/before, session_window)
 ```
 
-| Layer | Responsibility | Implementation | Generative LLM Required? | LLM API Cost |
-| :--- | :--- | :--- | :---: | :--- |
-| **1. Evidence Layer** | Preserve verbatim turns, metadata, and provenance | Rust + SQLite WAL + FTS5 + local CPU ONNX (`embeddinggemma-300m-q4`) | **No** | **`$0`** *(local CPU/disk compute still applies)* |
-| **2. Cognitive Layer** _(optional)_ | Distill long-term beliefs, preference evolution, temporary exceptions, and revisions | World Compiler + Rust validator + background reflection | Optional (local or cloud) | Depends on configured model |
-| **3. Active Recall Layer** | Retrieve and present intact evidence to answer queries | Hybrid ranker + `RecallPacket v3` (`Standard` default / `Deep Recall` on-demand) | Retrieval: No · Answering: Yes | Depends on reader model (`~$0.0102/Q` in 3.1.3 Standard) |
+| Layer                               | Responsibility                                                                       | Implementation                                                                   |    Generative LLM Required?    | LLM API Cost                                             |
+| :---------------------------------- | :----------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- | :----------------------------: | :------------------------------------------------------- |
+| **1. Evidence Layer**               | Preserve verbatim turns, metadata, and provenance                                    | Rust + SQLite WAL + FTS5 + local CPU ONNX (`embeddinggemma-300m-q4`)             |             **No**             | **`$0`** _(local CPU/disk compute still applies)_        |
+| **2. Cognitive Layer** _(optional)_ | Distill long-term beliefs, preference evolution, temporary exceptions, and revisions | World Compiler + Rust validator + background reflection                          |   Optional (local or cloud)    | Depends on configured model                              |
+| **3. Active Recall Layer**          | Retrieve and present intact evidence to answer queries                               | Hybrid ranker + `RecallPacket v3` (`Standard` default / `Deep Recall` on-demand) | Retrieval: No · Answering: Yes | Depends on reader model (`~$0.0102/Q` in 3.1.3 Standard) |
 
 ## Benchmarks — LongMemEval-S (500 / 500)
 
@@ -54,37 +54,38 @@ Evaluated on the full 500-question `LongMemEval-S Cleaned` dataset (~48 sessions
 
 ### Headline Comparison (Frozen Releases)
 
-| Metric | **Memoweft 3.1.3 Standard** _(Default)_ | **Memoweft 3.1.3 Deep Recall** _(On-Demand)_ | Memoweft 3.1 _(Frozen Legacy Baseline)_ |
-| :--- | :---: | :---: | :---: |
-| **Overall Accuracy (500 / 500)** | **92.00%** (`460 / 500`) | **92.80%** (`464 / 500`) | 86.20% (`431 / 500`) |
-| **Official 6-Task Macro-Average** | **91.40%** | **92.47%** | 85.97% |
-| **Non-Abstention Accuracy (470 Qs)** | **91.91%** (`432 / 470`) | **92.98%** (`437 / 470`) | 86.60% (`407 / 470`) |
-| **Abstention Accuracy (`_abs`, 30 Qs)** | **93.33%** (`28 / 30`) | **90.00%** (`27 / 30`) | 80.00% (`24 / 30`) |
-| **Gold Session Hit Rate (470 answerable)** | **99.36%** (`467 / 470`) | **99.57%** (`468 / 470`) | 98.94% (`465 / 470`) |
-| **All-Gold Session Coverage (470 answerable)** | **96.60%** (`454 / 470`) | **97.23%** (`457 / 470`) | 94.68% (`445 / 470`) |
-| **Write-Time LLM Calls / API Cost** | **0 calls (`$0.00`)** | **0 calls (`$0.00`)** | 0 calls (`$0.00`) |
-| **Background Cognitive Evolution** | Disabled | Disabled | Disabled |
-| **Read Budget (`contextTurns` / chars / tools)** | `ct=1` · `9,500` · `3` rounds | `ct=2` · `20,000` · `6` rounds | `ct=0` · `7,600` · `3` rounds |
-| **Avg Reader Input Tokens / Tool Calls** | `6,520` · `0.458` calls | `9,333` (`1.43×`) · `0.340` calls | — |
-| **Reader Model** | `gemini-helium` (`low` thinking) | `gemini-helium` (`low` thinking) | `gpt-5.5` |
-| **Reader Net Cost (500 Qs total / per Q)** | **`$5.08`** (`~$0.0102 / Q`) | **`$6.88`** (`~$0.0138 / Q`) | `$8.59` (incl. judge) |
-| **Judge Model & Params** | `gpt-4o-2024-08-06` (`T=0, max=10`) | `gpt-4o-2024-08-06` (`T=0, max=10`) | `gpt-4o-2024-08-06` (`T=0, max=16`) |
+| Metric                                           | **Memoweft 3.1.3 Standard** _(Default)_ | **Memoweft 3.1.3 Deep Recall** _(On-Demand)_ | Memoweft 3.1 _(Frozen Legacy Baseline)_ |
+| :----------------------------------------------- | :-------------------------------------: | :------------------------------------------: | :-------------------------------------: |
+| **Overall Accuracy (500 / 500)**                 |        **92.00%** (`460 / 500`)         |           **92.80%** (`464 / 500`)           |          86.20% (`431 / 500`)           |
+| **Official 6-Task Macro-Average**                |               **91.40%**                |                  **92.47%**                  |                 85.97%                  |
+| **Non-Abstention Accuracy (470 Qs)**             |        **91.91%** (`432 / 470`)         |           **92.98%** (`437 / 470`)           |          86.60% (`407 / 470`)           |
+| **Abstention Accuracy (`_abs`, 30 Qs)**          |         **93.33%** (`28 / 30`)          |            **90.00%** (`27 / 30`)            |           80.00% (`24 / 30`)            |
+| **Gold Session Hit Rate (470 answerable)**       |        **99.36%** (`467 / 470`)         |           **99.57%** (`468 / 470`)           |          98.94% (`465 / 470`)           |
+| **All-Gold Session Coverage (470 answerable)**   |        **96.60%** (`454 / 470`)         |           **97.23%** (`457 / 470`)           |          94.68% (`445 / 470`)           |
+| **Write-Time LLM Calls / API Cost**              |          **0 calls (`$0.00`)**          |            **0 calls (`$0.00`)**             |            0 calls (`$0.00`)            |
+| **Background Cognitive Evolution**               |                Disabled                 |                   Disabled                   |                Disabled                 |
+| **Read Budget (`contextTurns` / chars / tools)** |      `ct=1` · `9,500` · `3` rounds      |        `ct=2` · `20,000` · `6` rounds        |      `ct=0` · `7,600` · `3` rounds      |
+| **Avg Reader Input Tokens / Tool Calls**         |         `6,520` · `0.458` calls         |      `9,333` (`1.43×`) · `0.340` calls       |                    —                    |
+| **Reader Model**                                 |    `gemini-helium` (`low` thinking)     |       `gemini-helium` (`low` thinking)       |                `gpt-5.5`                |
+| **Reader Net Cost (500 Qs total / per Q)**       |      **`$5.08`** (`~$0.0102 / Q`)       |         **`$6.88`** (`~$0.0138 / Q`)         |          `$8.59` (incl. judge)          |
+| **Judge Model & Params**                         |   `gpt-4o-2024-08-06` (`T=0, max=10`)   |     `gpt-4o-2024-08-06` (`T=0, max=10`)      |   `gpt-4o-2024-08-06` (`T=0, max=16`)   |
 
 > **Comparison boundary**: Memoweft 3.1 and 3.1.3 used different reader models (`gpt-5.5` vs `gemini-helium`), so the `86.20% → 92.00%` delta reflects both reader and engine improvements rather than a single-variable memory delta. Within 3.1.3, Standard and Deep Recall are strictly paired on the exact same ingested databases, reader model, and judge (`451` both correct, `27` both failed, `13` Deep fixed, `9` Deep regressed, net `+4`, exact two-sided McNemar `p = 0.5235`).
 
 ### Per-Category Breakdown (Memoweft 3.1.3)
 
-| Category | Count | Standard (Non-`_abs` Split) | Deep Recall (Non-`_abs` Split) | Official 6-Task (Standard / Deep) |
-| :--- | :---: | :---: | :---: | :---: |
-| `single-session-user` | 64 | **96.88%** (`62 / 64`) | **100.00%** (`64 / 64`) | `97.14%` (`68/70`) / **`100.00%`** (`70/70`) |
-| `knowledge-update` | 72 | **98.61%** (`71 / 72`) | **97.22%** (`70 / 72`) | `98.72%` (`77/78`) / `97.44%` (`76/78`) |
-| `abstention` (`_abs`) | 30 | **93.33%** (`28 / 30`) | **90.00%** (`27 / 30`) | _(folded into the 6 tasks above)_ |
-| `temporal-reasoning` | 127 | **92.13%** (`117 / 127`) | **94.49%** (`120 / 127`) | `92.48%` (`123/133`) / **`93.98%`** (`125/133`) |
-| `multi-session` | 121 | **90.08%** (`109 / 121`) | **90.08%** (`109 / 121`) | `89.47%` (`119/133`) / `89.47%` (`119/133`) |
-| `single-session-preference` | 30 | **86.67%** (`26 / 30`) | **90.00%** (`27 / 30`) | `86.67%` (`26/30`) / **`90.00%`** (`27/30`) |
-| `single-session-assistant` | 56 | **83.93%** (`47 / 56`) | **83.93%** (`47 / 56`) | `83.93%` (`47/56`) / `83.93%` (`47/56`) |
+| Category                    | Count | Standard (Non-`_abs` Split) | Deep Recall (Non-`_abs` Split) |        Official 6-Task (Standard / Deep)        |
+| :-------------------------- | :---: | :-------------------------: | :----------------------------: | :---------------------------------------------: |
+| `single-session-user`       |  64   |   **96.88%** (`62 / 64`)    |    **100.00%** (`64 / 64`)     |  `97.14%` (`68/70`) / **`100.00%`** (`70/70`)   |
+| `knowledge-update`          |  72   |   **98.61%** (`71 / 72`)    |     **97.22%** (`70 / 72`)     |     `98.72%` (`77/78`) / `97.44%` (`76/78`)     |
+| `abstention` (`_abs`)       |  30   |   **93.33%** (`28 / 30`)    |     **90.00%** (`27 / 30`)     |        _(folded into the 6 tasks above)_        |
+| `temporal-reasoning`        |  127  |  **92.13%** (`117 / 127`)   |    **94.49%** (`120 / 127`)    | `92.48%` (`123/133`) / **`93.98%`** (`125/133`) |
+| `multi-session`             |  121  |  **90.08%** (`109 / 121`)   |    **90.08%** (`109 / 121`)    |   `89.47%` (`119/133`) / `89.47%` (`119/133`)   |
+| `single-session-preference` |  30   |   **86.67%** (`26 / 30`)    |     **90.00%** (`27 / 30`)     |   `86.67%` (`26/30`) / **`90.00%`** (`27/30`)   |
+| `single-session-assistant`  |  56   |   **83.93%** (`47 / 56`)    |     **83.93%** (`47 / 56`)     |     `83.93%` (`47/56`) / `83.93%` (`47/56`)     |
 
 **Multi-session accuracy by required gold session count (`121` non-`_abs` questions):**
+
 - **2 sessions (75 Qs)**: Standard **97.33%** (`73/75`) · Deep Recall **96.00%** (`72/75`)
 - **3 sessions (24 Qs)**: Standard **79.17%** (`19/24`) · Deep Recall **87.50%** (`21/24`)
 - **4 sessions (16 Qs)**: Standard **75.00%** (`12/16`) · Deep Recall **75.00%** (`12/16`)
@@ -127,37 +128,38 @@ claude mcp add memoweft -- /path/to/memoweft-mcp \
 }
 ```
 
-| Tool | Kind | Purpose |
-| :--- | :---: | :--- |
-| `memoweft_recall` | Read | Hybrid recall returning `RecallPacket v3` (`contextTurns`, `charBudget`, `excludeSessionIds`, `after`/`before`) |
-| `memoweft_session_window` | Read | Ordered turn window for 1 session (`sessionId`) or batch up to 5 (`sessionIds`) |
-| `memoweft_list_cognitions` | Read | Visible cognitions with maturity, confidence, and evidence provenance |
-| `memoweft_list_evidence` | Read | Visible verbatim evidence turns respecting the active tier |
-| `memoweft_list_events` | Read | Visible timeline events (occurred and planned) |
-| `memoweft_graph` | Read | Tier-isolated entities, relationships, and association edges |
-| `memoweft_ingest_user_message` | Write | Append verbatim user evidence (`allowCloudRead` defaults to `false`) |
-| `memoweft_ingest_tool_result` | Write | Append verbatim tool output (`allowCloudRead` defaults to `false`) |
-| `memoweft_mute_cognition` | Write | Reversible mute on a cognition (non-destructive) |
+| Tool                           | Kind  | Purpose                                                                                                         |
+| :----------------------------- | :---: | :-------------------------------------------------------------------------------------------------------------- |
+| `memoweft_recall`              | Read  | Hybrid recall returning `RecallPacket v3` (`contextTurns`, `charBudget`, `excludeSessionIds`, `after`/`before`) |
+| `memoweft_session_window`      | Read  | Ordered turn window for 1 session (`sessionId`) or batch up to 5 (`sessionIds`)                                 |
+| `memoweft_list_cognitions`     | Read  | Visible cognitions with maturity, confidence, and evidence provenance                                           |
+| `memoweft_list_evidence`       | Read  | Visible verbatim evidence turns respecting the active tier                                                      |
+| `memoweft_list_events`         | Read  | Visible timeline events (occurred and planned)                                                                  |
+| `memoweft_graph`               | Read  | Tier-isolated entities, relationships, and association edges                                                    |
+| `memoweft_ingest_user_message` | Write | Append verbatim user evidence (`allowCloudRead` defaults to `false`)                                            |
+| `memoweft_ingest_tool_result`  | Write | Append verbatim tool output (`allowCloudRead` defaults to `false`)                                              |
+| `memoweft_mute_cognition`      | Write | Reversible mute on a cognition (non-destructive)                                                                |
 
 ## Mode Guide & Next in 3.2
 
-| Mode | Recommended Use | Policy |
-| :--- | :--- | :--- |
-| **Standard** (`ct=1`, 9.5k chars) | Daily chat, coding memory, automatic recall | **Default** |
-| **Deep Recall** (`ct=2`, 20k chars) | Long timelines, multi-session audits, explicit deep lookup | **On-demand** |
-| **Cognitive Evolution** | Long-term persona, belief updates, temporary exceptions, plans vs facts | **Independent optional layer** |
+| Mode                                | Recommended Use                                                         | Policy                         |
+| :---------------------------------- | :---------------------------------------------------------------------- | :----------------------------- |
+| **Standard** (`ct=1`, 9.5k chars)   | Daily chat, coding memory, automatic recall                             | **Default**                    |
+| **Deep Recall** (`ct=2`, 20k chars) | Long timelines, multi-session audits, explicit deep lookup              | **On-demand**                  |
+| **Cognitive Evolution**             | Long-term persona, belief updates, temporary exceptions, plans vs facts | **Independent optional layer** |
 
 **What we are tackling next in Memoweft 3.2** (keeping 3.1.3 frozen as our published baseline):
+
 1. **Lossless evidence delivery (`single-session-assistant` & long turns)**: Post-audit inspection of the 27 shared failures showed that `21 / 25` answerable shared failures already surfaced all gold sessions, and 3 of the 8 shared `single-session-assistant` failures came from a 500-char `precedingAi` truncation boundary in the eval ingest adapter (with 2 more long assistant turns truncated downstream). 3.2 will audit every storage-to-reader truncation boundary and track turn-level `has_answer` visibility in the reader prompt.
 2. **Independent Cognitive Evolution**: Harden background belief revision, temporary-exception protection, permission intersection inheritance, and inspectable/reversible revisions without crowding out raw evidence.
 
 ## Repositories & Legacy v2 SDK
 
-| Component | Version | Stack | Location |
-| :--- | :--- | :--- | :--- |
-| **Memoweft** (Memory Engine + MCP) | **3.1.3** _(frozen benchmark)_ | Rust + SQLite + Local ONNX | [`memoweft/M-Weft/crates/weft-memory`](https://github.com/memoweft/M-Weft/tree/main/crates/weft-memory) · [`crates/memoweft-mcp`](https://github.com/memoweft/M-Weft/tree/main/crates/memoweft-mcp) |
-| **M-Weft（织忆）** (Desktop & Mobile) | Active | Pure Rust + Tauri / Android Compose | [`memoweft/M-Weft`](https://github.com/memoweft/M-Weft) |
-| **MemoWeft 2.0** (Legacy SDK) | `2.0.0` _(maintenance)_ | TypeScript (`npm`) + Python (`py/`) | This repository (`main` & [`v2`](https://github.com/memoweft/MemoWeft/tree/v2) branch) |
+| Component                             | Version                        | Stack                               | Location                                                                                                                                                                                            |
+| :------------------------------------ | :----------------------------- | :---------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Memoweft** (Memory Engine + MCP)    | **3.1.3** _(frozen benchmark)_ | Rust + SQLite + Local ONNX          | [`memoweft/M-Weft/crates/weft-memory`](https://github.com/memoweft/M-Weft/tree/main/crates/weft-memory) · [`crates/memoweft-mcp`](https://github.com/memoweft/M-Weft/tree/main/crates/memoweft-mcp) |
+| **M-Weft（织忆）** (Desktop & Mobile) | Active                         | Pure Rust + Tauri / Android Compose | [`memoweft/M-Weft`](https://github.com/memoweft/M-Weft)                                                                                                                                             |
+| **MemoWeft 2.0** (Legacy SDK)         | `2.0.0` _(maintenance)_        | TypeScript (`npm`) + Python (`py/`) | This repository (`main` & [`v2`](https://github.com/memoweft/MemoWeft/tree/v2) branch)                                                                                                              |
 
 Legacy v2 TypeScript (`npm install memoweft`) and Python Hermes provider (`py/`) remain intact for existing integrations. See [docs/V2-CONTRACTS.md](./docs/V2-CONTRACTS.md) for v2 contracts.
 
