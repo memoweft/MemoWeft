@@ -9,6 +9,7 @@
 [![LongMemEval-S Standard](https://img.shields.io/badge/LongMemEval--S%20Standard-92.0%25%20%28460%2F500%29-0969da?style=flat)](./benchmarks/memoweft-3.1.3-longmemeval-s.json)
 [![LongMemEval-S Deep Recall](https://img.shields.io/badge/Deep%20Recall-92.8%25%20%28464%2F500%29-1a7f37?style=flat)](./benchmarks/memoweft-3.1.3-longmemeval-s.json)
 [![Write-Time LLM](https://img.shields.io/badge/原话入库-0%20次大模型调用-24292f?style=flat)](#三层架构)
+[![npm memoweft-mcp](https://img.shields.io/npm/v/memoweft-mcp?label=memoweft-mcp&color=cb3837)](https://www.npmjs.com/package/memoweft-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7781.svg)](./LICENSE)
 
 [官网](https://memoweft.com/memoweft.html) · [M-Weft 客户端](https://github.com/memoweft/M-Weft) · [3.1.3 基准 JSON](./benchmarks/memoweft-3.1.3-longmemeval-s.json) · [3.1 历史基线 JSON](./benchmarks/memoweft-3.1-longmemeval-s.json) · [English](./README.md)
@@ -107,22 +108,31 @@ Memoweft 是个人 AI 工作空间 [M-Weft（织忆）](https://github.com/memow
 - **3.1.3 读时原语**：`memoweft_recall` 支持 `contextTurns`（`0..=2`，默认 `1`）、`charBudget`（`4000..=28000`，默认 `9500`，Deep Recall 可设 `20000`）、`excludeSessionIds` 与含端点日期区间 `after` / `before`；`memoweft_session_window` 支持单次最多 5 会话批量读取。
 
 ```bash
-# 从源码编译（需 Rust 工具链）
+# 一行免编译接入 Claude Code（自动拉取并做 SHA-256 验签，现已提供 Windows x64 预编译包）
+claude mcp add memoweft -- npx -y memoweft-mcp \
+  --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
+
+# 或在 Windows / macOS / Linux 上从源码编译（需 Rust 工具链）
 git clone https://github.com/memoweft/M-Weft.git
 cd M-Weft
 cargo build --release -p memoweft-mcp
-
-# 一行接入 Claude Code（--tier cloud 锁定云端可见层，保护本地隐私）
-claude mcp add memoweft -- /path/to/memoweft-mcp \
-  --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
 ```
 
 ```json
 {
   "mcpServers": {
     "memoweft": {
-      "command": "/path/to/memoweft-mcp",
-      "args": ["--data-dir", "/path/to/.memoweft", "--owner", "you", "--tier", "local"]
+      "command": "npx",
+      "args": [
+        "-y",
+        "memoweft-mcp",
+        "--data-dir",
+        "/path/to/.memoweft",
+        "--owner",
+        "you",
+        "--tier",
+        "local"
+      ]
     }
   }
 }

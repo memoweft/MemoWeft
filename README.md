@@ -9,6 +9,7 @@ Zero-LLM ingestion · Hybrid local retrieval · Optional background cognitive ev
 [![LongMemEval-S Standard](https://img.shields.io/badge/LongMemEval--S%20Standard-92.0%25%20%28460%2F500%29-0969da?style=flat)](./benchmarks/memoweft-3.1.3-longmemeval-s.json)
 [![LongMemEval-S Deep Recall](https://img.shields.io/badge/Deep%20Recall-92.8%25%20%28464%2F500%29-1a7f37?style=flat)](./benchmarks/memoweft-3.1.3-longmemeval-s.json)
 [![Write-Time LLM](https://img.shields.io/badge/Write--Time%20LLM-0%20calls%20%28%240%29-24292f?style=flat)](#three-layer-architecture)
+[![npm memoweft-mcp](https://img.shields.io/npm/v/memoweft-mcp?label=memoweft-mcp&color=cb3837)](https://www.npmjs.com/package/memoweft-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7781.svg)](./LICENSE)
 
 [Website](https://memoweft.com/memoweft.html) · [M-Weft App](https://github.com/memoweft/M-Weft) · [3.1.3 Benchmark JSON](./benchmarks/memoweft-3.1.3-longmemeval-s.json) · [3.1 Baseline JSON](./benchmarks/memoweft-3.1-longmemeval-s.json) · [简体中文](./README.zh-CN.md)
@@ -107,22 +108,31 @@ Evaluated on the full 500-question `LongMemEval-S Cleaned` dataset (~48 sessions
 - **3.1.3 read-time primitives**: `memoweft_recall` supports `contextTurns` (`0..=2`, default `1`), `charBudget` (`4000..=28000`, default `9500`, e.g. `20000` for Deep Recall), `excludeSessionIds`, and inclusive `after` / `before` recorded-date bounds; `memoweft_session_window` supports batch reading up to 5 sessions per call.
 
 ```bash
-# Build from source (requires Rust toolchain)
+# Instant zero-compile setup via npm (downloads & SHA-256 verifies prebuilt binary; Windows x64 ready)
+claude mcp add memoweft -- npx -y memoweft-mcp \
+  --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
+
+# Or build from source on any OS (Windows / macOS / Linux, requires Rust toolchain)
 git clone https://github.com/memoweft/M-Weft.git
 cd M-Weft
 cargo build --release -p memoweft-mcp
-
-# Attach to Claude Code (--tier cloud keeps local-only memories hidden from cloud models)
-claude mcp add memoweft -- /path/to/memoweft-mcp \
-  --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
 ```
 
 ```json
 {
   "mcpServers": {
     "memoweft": {
-      "command": "/path/to/memoweft-mcp",
-      "args": ["--data-dir", "/path/to/.memoweft", "--owner", "you", "--tier", "local"]
+      "command": "npx",
+      "args": [
+        "-y",
+        "memoweft-mcp",
+        "--data-dir",
+        "/path/to/.memoweft",
+        "--owner",
+        "you",
+        "--tier",
+        "local"
+      ]
     }
   }
 }
