@@ -1,0 +1,326 @@
+{
+  "benchmark": "LongMemEval-S (500 / 500)",
+  "protocol": "Original LongMemEval evaluation protocol (xiaowu0162/LongMemEval/src/evaluation/evaluate_qa.py & print_qa_metrics.py)",
+  "engine": "Memoweft 3.1.3 (Rust + SQLite WAL/FTS5 + local 300M CPU ONNX embeddinggemma-300m-q4)",
+  "cognitiveEvolution": "disabled",
+  "writeTimeLlmCalls": 0,
+  "writeTimeLlmApiCostUsd": 0.0,
+  "costBoundaryNote": "Zero write-time LLM API calls; local CPU/storage compute applies during indexing and retrieval, and cloud LLM API calls are used for reading and judging.",
+  "readerModel": "gemini-helium",
+  "readerThinkingLevel": "low",
+  "judgeModel": "gpt-4o-2024-08-06",
+  "judgeParams": {
+    "temperature": 0.0,
+    "max_tokens": 10,
+    "maxObservedCompletionTokens": 2
+  },
+  "antiLeakage": "Neutral session_001..session_NNN IDs mapped before ingest; no raw dataset prefix leakage observed in saved records.",
+  "completedQuestions": 500,
+  "modes": {
+    "standard": {
+      "role": "Default production mode",
+      "config": {
+        "contextTurns": 1,
+        "charBudget": 9500,
+        "maxToolRounds": 3
+      },
+      "overallAccuracyPct": 92.0,
+      "correctQuestions": 460,
+      "totalQuestions": 500,
+      "officialMacroAvg6TaskPct": 91.4018,
+      "nonAbstention": {
+        "ok": 432,
+        "n": 470,
+        "acc_pct": 91.91
+      },
+      "byOfficial6Tasks": {
+        "single-session-user": {
+          "ok": 68,
+          "n": 70,
+          "acc_pct": 97.1429
+        },
+        "single-session-assistant": {
+          "ok": 47,
+          "n": 56,
+          "acc_pct": 83.9286
+        },
+        "single-session-preference": {
+          "ok": 26,
+          "n": 30,
+          "acc_pct": 86.6667
+        },
+        "multi-session": {
+          "ok": 119,
+          "n": 133,
+          "acc_pct": 89.4737
+        },
+        "temporal-reasoning": {
+          "ok": 123,
+          "n": 133,
+          "acc_pct": 92.4812
+        },
+        "knowledge-update": {
+          "ok": 77,
+          "n": 78,
+          "acc_pct": 98.7179
+        }
+      },
+      "bySplit7Categories": {
+        "abstention": {
+          "ok": 28,
+          "n": 30,
+          "acc_pct": 93.33
+        },
+        "knowledge-update": {
+          "ok": 71,
+          "n": 72,
+          "acc_pct": 98.61
+        },
+        "multi-session": {
+          "ok": 109,
+          "n": 121,
+          "acc_pct": 90.08
+        },
+        "single-session-assistant": {
+          "ok": 47,
+          "n": 56,
+          "acc_pct": 83.93
+        },
+        "single-session-preference": {
+          "ok": 26,
+          "n": 30,
+          "acc_pct": 86.67
+        },
+        "single-session-user": {
+          "ok": 62,
+          "n": 64,
+          "acc_pct": 96.88
+        },
+        "temporal-reasoning": {
+          "ok": 117,
+          "n": 127,
+          "acc_pct": 92.13
+        }
+      },
+      "multiSessionByGoldSessionCount": {
+        "2": {
+          "ok": 73,
+          "n": 75,
+          "acc_pct": 97.33
+        },
+        "3": {
+          "ok": 19,
+          "n": 24,
+          "acc_pct": 79.17
+        },
+        "4": {
+          "ok": 12,
+          "n": 16,
+          "acc_pct": 75.0
+        },
+        "5": {
+          "ok": 5,
+          "n": 6,
+          "acc_pct": 83.33
+        }
+      },
+      "readerMetrics": {
+        "avgInputTokens": 6520.2,
+        "avgCachedTokens": 1309.3,
+        "cacheHitPct": 20.08,
+        "avgOutputTokens": 71.8,
+        "avgThoughtTokens": 227.1,
+        "avgToolCalls": 0.458,
+        "avgInitialRecallMs": 143.6,
+        "goldSessionHitRate": {
+          "correct": 467,
+          "total": 470,
+          "accuracyPct": 99.36
+        },
+        "allGoldSessionCoverage": {
+          "correct": 454,
+          "total": 470,
+          "accuracyPct": 96.6
+        },
+        "initialAllGoldCoverage": {
+          "correct": 430,
+          "total": 470,
+          "accuracyPct": 91.49
+        },
+        "emptyFinalAnswers": 0,
+        "toolBudgetExhausted": 3,
+        "readerNetUsd": 5.0779,
+        "readerGrossNoCacheUsd": 6.0108,
+        "avgReaderNetUsdPerQuestion": 0.01016
+      }
+    },
+    "deepRecall": {
+      "role": "On-demand deeper read-time budget mode",
+      "config": {
+        "contextTurns": 2,
+        "charBudget": 20000,
+        "maxToolRounds": 6
+      },
+      "overallAccuracyPct": 92.8,
+      "correctQuestions": 464,
+      "totalQuestions": 500,
+      "officialMacroAvg6TaskPct": 92.4705,
+      "nonAbstention": {
+        "ok": 437,
+        "n": 470,
+        "acc_pct": 92.98
+      },
+      "byOfficial6Tasks": {
+        "single-session-user": {
+          "ok": 70,
+          "n": 70,
+          "acc_pct": 100.0
+        },
+        "single-session-assistant": {
+          "ok": 47,
+          "n": 56,
+          "acc_pct": 83.9286
+        },
+        "single-session-preference": {
+          "ok": 27,
+          "n": 30,
+          "acc_pct": 90.0
+        },
+        "multi-session": {
+          "ok": 119,
+          "n": 133,
+          "acc_pct": 89.4737
+        },
+        "temporal-reasoning": {
+          "ok": 125,
+          "n": 133,
+          "acc_pct": 93.985
+        },
+        "knowledge-update": {
+          "ok": 76,
+          "n": 78,
+          "acc_pct": 97.4359
+        }
+      },
+      "bySplit7Categories": {
+        "abstention": {
+          "ok": 27,
+          "n": 30,
+          "acc_pct": 90.0
+        },
+        "knowledge-update": {
+          "ok": 70,
+          "n": 72,
+          "acc_pct": 97.22
+        },
+        "multi-session": {
+          "ok": 109,
+          "n": 121,
+          "acc_pct": 90.08
+        },
+        "single-session-assistant": {
+          "ok": 47,
+          "n": 56,
+          "acc_pct": 83.93
+        },
+        "single-session-preference": {
+          "ok": 27,
+          "n": 30,
+          "acc_pct": 90.0
+        },
+        "single-session-user": {
+          "ok": 64,
+          "n": 64,
+          "acc_pct": 100.0
+        },
+        "temporal-reasoning": {
+          "ok": 120,
+          "n": 127,
+          "acc_pct": 94.49
+        }
+      },
+      "multiSessionByGoldSessionCount": {
+        "2": {
+          "ok": 72,
+          "n": 75,
+          "acc_pct": 96.0
+        },
+        "3": {
+          "ok": 21,
+          "n": 24,
+          "acc_pct": 87.5
+        },
+        "4": {
+          "ok": 12,
+          "n": 16,
+          "acc_pct": 75.0
+        },
+        "5": {
+          "ok": 4,
+          "n": 6,
+          "acc_pct": 66.67
+        }
+      },
+      "readerMetrics": {
+        "avgInputTokens": 9332.5,
+        "avgCachedTokens": 1713.4,
+        "cacheHitPct": 18.36,
+        "avgOutputTokens": 69.5,
+        "avgThoughtTokens": 224.7,
+        "avgToolCalls": 0.34,
+        "avgInitialRecallMs": 201.9,
+        "goldSessionHitRate": {
+          "correct": 468,
+          "total": 470,
+          "accuracyPct": 99.57
+        },
+        "allGoldSessionCoverage": {
+          "correct": 457,
+          "total": 470,
+          "accuracyPct": 97.23
+        },
+        "initialAllGoldCoverage": {
+          "correct": 435,
+          "total": 470,
+          "accuracyPct": 92.55
+        },
+        "emptyFinalAnswers": 0,
+        "toolBudgetExhausted": 0,
+        "readerNetUsd": 6.8816,
+        "readerGrossNoCacheUsd": 8.1024,
+        "avgReaderNetUsdPerQuestion": 0.01376
+      }
+    }
+  },
+  "pairedComparison": {
+    "bothCorrect": 451,
+    "bothFailed": 27,
+    "deepFixed": 13,
+    "deepRegressed": 9,
+    "netGainQuestions": 4,
+    "mcnemarExactTwoSidedP": 0.523467,
+    "inputTokenMultiplier": 1.431,
+    "judgeCostUsdAll1000Verdicts": 0.5203,
+    "provisionalVsOfficialJudge": {
+      "provisionalJudgeModel": "gemini-helium",
+      "standardAgreementPct": 98.2,
+      "standardItemDisagreements": 9,
+      "deepAgreementPct": 98.0,
+      "deepItemDisagreements": 10
+    }
+  },
+  "offlineChineseDailySuite": {
+    "suite": "zh-daily-v1 (60 questions, 100% offline)",
+    "readerModel": "Qwen4-35B-A3B (local)",
+    "standard": {
+      "correct": 53,
+      "total": 60,
+      "accuracyPct": 88.3
+    },
+    "deepRecall": {
+      "correct": 56,
+      "total": 60,
+      "accuracyPct": 93.3
+    }
+  }
+}
