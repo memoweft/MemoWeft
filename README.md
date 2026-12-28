@@ -112,11 +112,11 @@ Evaluated on all 500 questions (~48 sessions / ~115k tokens per question, neutra
   </picture>
 </p>
 
-| Suite & Mode                                    | Reader                |  Write LLM   |            Accuracy            | Cost / Speed                          |
-| :---------------------------------------------- | :-------------------- | :----------: | :----------------------------: | :------------------------------------ |
-| **LongMemEval-S · Standard** _(Default)_        | `Gemini Helium (low)` | **0 (`$0`)** |    **92.00%** (`460 / 500`)    | `~$0.0102 / Q` (`$5.08` total net)    |
-| **LongMemEval-S · Deep Recall** _(On-Demand)_   | `Gemini Helium (low)` | **0 (`$0`)** |    **92.80%** (`464 / 500`)    | `~$0.0138 / Q` (`1.43×` input tokens) |
-| **Chinese Daily (`zh-daily-v1`, 100% offline)** | Local `Qwen4-35B-A3B` | **0 (`$0`)** | **93.3%** Deep / **88.3%** Std | `$0` total · `1.99 s / Q` offline     |
+| Suite & Mode                                    | Reader                |  Write LLM   |            Accuracy            | Highlight                                      |
+| :---------------------------------------------- | :-------------------- | :----------: | :----------------------------: | :--------------------------------------------- |
+| **LongMemEval-S · Deep Recall** _(On-Demand)_   | `Gemini Helium (low)` | **0 (`$0`)** |    **92.80%** (`464 / 500`)    | **99.6%** gold session hit · **100%** user QA  |
+| **LongMemEval-S · Standard** _(Default)_        | `Gemini Helium (low)` | **0 (`$0`)** |    **92.00%** (`460 / 500`)    | **99.4%** gold session hit · lean daily tokens |
+| **Chinese Daily (`zh-daily-v1`, 100% offline)** | Local `Qwen4-35B-A3B` | **0 (`$0`)** | **93.3%** Deep / **88.3%** Std | Zero network · `1.99 s / Q` on consumer CPU    |
 
 <details>
 <summary><strong>Full 500-question breakdown, paired McNemar audit, 3.1 baseline & 3.2 roadmap</strong></summary>
