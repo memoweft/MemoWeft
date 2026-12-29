@@ -31,10 +31,15 @@ No Python, no Docker, no cloud account required.
 ### Claude Code
 
 ```bash
-# --tier cloud keeps local-only memories and detected secrets hidden from cloud models
+# 1. Register the pure-Rust MCP server (--tier cloud hides local-only memories & detected secrets)
 claude mcp add memoweft -- npx -y memoweft-mcp \
   --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
+
+# 2. (Optional) Auto-save every prompt past Claude Code's 30-day session limit + install recall Skill
+node integrations/claude-code/install.mjs
 ```
+
+> **Never lose conversations after 30 days**: [`integrations/claude-code/`](./integrations/claude-code/README.md) ships a zero-dependency `UserPromptSubmit` hook (non-blocking, empty stdout, idempotent `originId`, automatic secret downgrade to local-only) plus a `SKILL.md` for Standard / Deep Recall.
 
 ### Cursor / Claude Desktop / Codex CLI
 
@@ -107,6 +112,8 @@ crates/
 └── memoweft-bench   Standalone JSONL stdio evaluation bridge for benchmark reproduction
 packages/
 └── memoweft-mcp     Zero-config `npx -y memoweft-mcp` launcher
+integrations/
+└── claude-code      Zero-dep `UserPromptSubmit` auto-save hook, `SKILL.md`, idempotent installer & tests
 benchmarks/
 ├── memoweft-3.1.3-longmemeval-s.json      Frozen 500-Q aggregate scorecard & paired McNemar stats
 └── longmemeval-s/
