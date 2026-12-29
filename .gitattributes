@@ -1,0 +1,9 @@
+# Ensure GitHub Linguist reports the Rust engine accurately rather than benchmark harnesses
+benchmarks/** linguist-vendored
+assets/** linguist-vendored
+*.rs text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
