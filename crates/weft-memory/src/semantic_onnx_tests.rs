@@ -32,26 +32,27 @@ fn discovers_resources_models_and_skips_downloading_sentinel() {
     let exe_dir = root.join("exe");
     let res_e5 = exe_dir.join("resources").join("models").join("multilingual-e5-small");
     let exe_models = exe_dir.join("models").join("multilingual-e5-small");
+    let dylib_name = platform_ort_dylib_names()[0];
     write_stub_e5_model(&res_e5);
     write_stub_e5_model(&exe_models);
-    std::fs::write(exe_dir.join("resources").join("onnxruntime.dll"), b"dll").unwrap();
+    std::fs::write(exe_dir.join("resources").join(dylib_name), b"dll").unwrap();
 
     // resources/models beats exe/models
     let (found, spec) = discover_model_spec_and_dir_in(None, Some(&data_dir), Some(&exe_dir)).unwrap();
     assert_eq!(found, res_e5);
     assert_eq!(spec.dir_name, E5_SMALL_DIR_NAME);
     let dll = discover_ort_dylib_in(&[], &found, Some(&data_dir), Some(&exe_dir)).unwrap();
-    assert_eq!(dll, exe_dir.join("resources").join("onnxruntime.dll"));
+    assert_eq!(dll, exe_dir.join("resources").join(dylib_name));
 
     // Also verifies resources/models/<direct> discovery when flat layout is used
     let flat_exe = root.join("flat-exe");
     let flat_res = flat_exe.join("resources").join("models");
     write_stub_e5_model(&flat_res);
-    std::fs::write(flat_res.join("onnxruntime.dll"), b"dll").unwrap();
+    std::fs::write(flat_res.join(dylib_name), b"dll").unwrap();
     let flat_found = discover_model_dir_in(None, None, Some(&flat_exe)).unwrap();
     assert_eq!(flat_found, flat_res);
     let flat_dll = discover_ort_dylib_in(&[], &flat_found, None, Some(&flat_exe)).unwrap();
-    assert_eq!(flat_dll, flat_res.join("onnxruntime.dll"));
+    assert_eq!(flat_dll, flat_res.join(dylib_name));
 
     // data_dir with .downloading sentinel MUST be skipped in favor of resources/models
     let data_e5 = data_dir.join("models").join("multilingual-e5-small");

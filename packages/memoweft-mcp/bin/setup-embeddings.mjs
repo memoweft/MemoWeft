@@ -88,10 +88,16 @@ export const ORT_ARCHIVES = {
   },
 };
 
+function stripTrailingSlashes(raw) {
+  let end = raw.length;
+  while (end > 0 && raw.charCodeAt(end - 1) === 47) end -= 1;
+  return raw.slice(0, end);
+}
+
 export function parseSetupArgs(argv = process.argv.slice(2), env = process.env) {
   const opts = {
     dataDir: resolve((env.MEMOWEFT_DATA_DIR || '').trim() || join(homedir(), '.memoweft')),
-    hfEndpoint: ((env.HF_ENDPOINT || '').trim() || DEFAULT_HF_ENDPOINT).replace(/\/+$/, ''),
+    hfEndpoint: stripTrailingSlashes((env.HF_ENDPOINT || '').trim() || DEFAULT_HF_ENDPOINT),
     skipRuntime: false,
     force: false,
     dryRun: false,
@@ -111,7 +117,7 @@ export function parseSetupArgs(argv = process.argv.slice(2), env = process.env) 
       if (v) opts.dataDir = resolve(v);
     } else if (arg === '--hf-endpoint') {
       const v = (next() || '').trim();
-      if (v) opts.hfEndpoint = v.replace(/\/+$/, '');
+      if (v) opts.hfEndpoint = stripTrailingSlashes(v);
     } else if (arg === '--skip-runtime') {
       opts.skipRuntime = true;
     } else if (arg === '--force') {
