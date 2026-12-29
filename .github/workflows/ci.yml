@@ -58,6 +58,20 @@ jobs:
           node --check integrations/claude-code/install.mjs
       - name: Run Claude Code integration unit tests
         run: node --test integrations/claude-code/tests/autosave-hook.test.mjs
+      - name: Verify MCP Registry server.json consistency
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const assert = require('node:assert/strict');
+            const srv = JSON.parse(fs.readFileSync('server.json', 'utf8'));
+            const pkg = JSON.parse(fs.readFileSync('packages/memoweft-mcp/package.json', 'utf8'));
+            assert.equal(srv.name, pkg.mcpName, 'server.json name must match package.json mcpName');
+            assert.equal(srv.version, pkg.version, 'server.json version must match package.json version');
+            assert.equal(srv.packages[0].version, pkg.version, 'npm package version must match package.json version');
+            assert.equal(srv.packages[0].identifier, pkg.name, 'npm identifier must match package.json name');
+            assert.ok(srv.description.length > 0 && srv.description.length <= 100, 'server.json description must be <= 100 chars');
+            console.log('server.json OK:', srv.name, srv.version, '(' + srv.description.length + ' chars)');
+          "
 
   ci-gate:
     name: CI Gate
