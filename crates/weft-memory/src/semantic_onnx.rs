@@ -91,6 +91,53 @@ fn preflight_probe_ort_dylib(dylib_path: &Path) -> Result<(), String> {
             }
         }
     }
+    #[cfg(unix)]
+    {
+        use std::ffi::CString;
+        use std::io::Read;
+        use std::os::unix::ffi::OsStrExt;
+        extern "C" {
+            fn dlopen(filename: *const std::os::raw::c_char, flags: std::os::raw::c_int) -> *mut std::ffi::c_void;
+            fn dlsym(handle: *mut std::ffi::c_void, symbol: *const std::os::raw::c_char) -> *mut std::ffi::c_void;
+            fn dlclose(handle: *mut std::ffi::c_void) -> std::os::raw::c_int;
+        }
+        let mut hdr = [0u8; 4];
+        std::fs::File::open(dylib_path)
+            .and_then(|mut f| f.read_exact(&mut hdr))
+            .map_err(|e| format!("failed to read shared library header {}: {e}", dylib_path.display()))?;
+        #[cfg(target_os = "linux")]
+        if &hdr != b"\x7fELF" {
+            return Err(format!("invalid ELF shared library header in {}", dylib_path.display()));
+        }
+        #[cfg(target_os = "macos")]
+        {
+            let magic = u32::from_be_bytes(hdr);
+            let valid_macho = matches!(
+                magic,
+                0xFEED_FACE | 0xFEED_FACF | 0xCEFA_EDFE | 0xCFFA_EDFE | 0xCAFE_BABE | 0xBEBA_FECA
+            );
+            if !valid_macho {
+                return Err(format!("invalid Mach-O dylib header in {}", dylib_path.display()));
+            }
+        }
+        let c_path = CString::new(dylib_path.as_os_str().as_bytes())
+            .map_err(|e| format!("invalid dylib path {}: {e}", dylib_path.display()))?;
+        #[cfg(target_os = "macos")]
+        const RTLD_FLAGS: std::os::raw::c_int = 0x1 | 0x4; // RTLD_LAZY | RTLD_LOCAL
+        #[cfg(not(target_os = "macos"))]
+        const RTLD_FLAGS: std::os::raw::c_int = 0x1; // RTLD_LAZY (RTLD_LOCAL is 0)
+        unsafe {
+            let handle = dlopen(c_path.as_ptr(), RTLD_FLAGS);
+            if handle.is_null() {
+                return Err(format!("failed to dlopen onnxruntime dylib {}", dylib_path.display()));
+            }
+            let sym = dlsym(handle, b"OrtGetApiBase\0".as_ptr().cast());
+            dlclose(handle);
+            if sym.is_null() {
+                return Err(format!("OrtGetApiBase symbol missing in {}", dylib_path.display()));
+            }
+        }
+    }
     Ok(())
 }
 
