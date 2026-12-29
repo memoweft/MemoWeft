@@ -1,5 +1,6 @@
 {
   "name": "memoweft-mcp",
+  "mcpName": "io.github.memoweft/memoweft-mcp",
   "version": "3.1.3",
   "description": "Pure-Rust local-first long-term memory MCP server (SQLite WAL/FTS5 + local 300M CPU ONNX, zero write-time LLM calls, 9-tool security whitelist).",
   "keywords": [
