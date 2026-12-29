@@ -21,6 +21,7 @@ Keep daily token usage lean and expand only when needed:
 1. **Standard Recall (Default)**
    Call `memoweft_recall` with only `query` (uses default `contextTurns: 1`, `charBudget: 9500`).
    - Use concise, concrete keywords (project name, entity, feature, or topic).
+   - **Lexical fallback retry**: If the first call returns 0 hits (common when running in pure-FTS5 mode without the optional ONNX model on paraphrased queries), retry once with shorter core entity words or 1–2 common synonyms before concluding no memory exists.
 2. **Deep Recall (On-Demand Escalation)**
    Escalate when Standard recall misses context, returns partial timelines, or the question asks to aggregate/compare across sessions:
    - Pass `contextTurns: 2` and `charBudget: 20000` to `memoweft_recall`.

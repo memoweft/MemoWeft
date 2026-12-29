@@ -65,7 +65,18 @@ node integrations/claude-code/install.mjs
 }
 ```
 
-> **可选本地语义模型**：将 `embeddinggemma-300m-q4`（ONNX + tokenizer）与 `onnxruntime` 动态库放到 `<data-dir>/models/embeddinggemma-300m-q4/` 即可启用完整混合检索；未放置时自动以纯 SQLite FTS5 + 关联图开箱即用。
+### 一键启用完整本地语义混合检索（可选）
+
+不装模型时，`memoweft-mcp` 默认运行在**纯词法降级档**（SQLite FTS5 + 关联图）：零下载开箱即用，对分支名、端口号、项目名、实体与关键词命中极快；但遇到**零词面重叠的语义改写**（例如原文写“每周一跑巡检”，查询问“多久检查一次”）时，纯词法模式无法匹配。
+
+运行下面一条命令，即可升级为 **完整混合检索档**（FTS5 + 本地 300M CPU ONNX `embeddinggemma-300m-q4`，约 217 MB，全程 SHA-256 校验，即 LongMemEval-S 92.8% 所用配置）：
+
+```bash
+# 自动下载 model_q4.onnx + model_q4.onnx_data + tokenizer.json 及对应平台 ONNX Runtime v1.24.4
+npx -y memoweft-mcp setup-embeddings --data-dir "$HOME/.memoweft"
+
+# 国内网络可加镜像参数：--hf-endpoint https://hf-mirror.com
+```
 
 ---
 
@@ -127,7 +138,9 @@ benchmarks/
 
 ## 可复现基准评测
 
-在 `LongMemEval-S Cleaned` **全量 500 题**（中性 `session_001..` 编号防泄漏）上，**关闭后台认知演化（写入 0 次 LLM）**，以 `gemini-helium`（`low` 思考）作答、原版 **`gpt-4o-2024-08-06`**（`temperature=0, max_tokens=10`）严格按 [`xiaowu0162/LongMemEval`](https://github.com/xiaowu0162/LongMemEval) 协议裁判：
+在 `LongMemEval-S Cleaned` **全量 500 题**（中性 `session_001..` 编号防泄漏）上，**关闭后台认知演化（写入 0 次 LLM）**、**启用本地 300M CPU ONNX 混合检索（`embeddinggemma-300m-q4` + SQLite FTS5）**，以 `gemini-helium`（`low` 思考）作答、原版 **`gpt-4o-2024-08-06`**（`temperature=0, max_tokens=10`）严格按 [`xiaowu0162/LongMemEval`](https://github.com/xiaowu0162/LongMemEval) 协议裁判：
+
+> **模式边界说明**：下方 `92.0%` / `92.8%` 依赖可选的本地 ONNX 向量模型（可通过 `npx -y memoweft-mcp setup-embeddings` 一键安装）。未装 ONNX 的默认降级档仅走纯 SQLite FTS5 + 关联图，适合关键词与实体检索，不覆盖零词面重叠的语义改写。
 
 **全部 500 题逐题回答、工具调用轨迹、官方裁判原始输出与完整复现脚本均已公开在 [`benchmarks/longmemeval-s/`](./benchmarks/longmemeval-s/README.md)，支持零成本离线核验或从头复跑。**
 

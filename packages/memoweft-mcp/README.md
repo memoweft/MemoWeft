@@ -9,10 +9,15 @@ Standalone pure-Rust **Memoweft 3.1.3** stdio MCP server launcher.
 ## Quickstart
 
 ```bash
-# Claude Code (--tier cloud hides local-only memories from cloud models)
+# 1. Claude Code (--tier cloud hides local-only memories & detected secrets from cloud models)
 claude mcp add memoweft -- npx -y memoweft-mcp \
   --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
+
+# 2. Optional: enable full hybrid FTS5 + local 300M CPU ONNX embeddings (required for semantic paraphrase recall & 92.8% LongMemEval-S)
+npx -y memoweft-mcp setup-embeddings --data-dir "$HOME/.memoweft"
 ```
+
+> Without `setup-embeddings`, `memoweft-mcp` runs in zero-config **Lexical Mode** (SQLite FTS5 + association graph) — fast for exact keywords, branches, ports, and entities, but not intended for zero-lexical-overlap paraphrases.
 
 ```json
 {
