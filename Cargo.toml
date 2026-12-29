@@ -1,0 +1,54 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/weft-core",
+    "crates/weft-storage",
+    "crates/weft-memory",
+    "crates/memoweft-mcp",
+    "crates/memoweft-bench",
+]
+
+[workspace.package]
+version = "3.1.3"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/memoweft/MemoWeft"
+homepage = "https://memoweft.com/memoweft.html"
+
+[workspace.dependencies]
+# Serialization & Types
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0" }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.11", features = ["v4", "serde"] }
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Regex, Hashing & Cryptography
+regex = "1.11"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+ed25519-dalek = { version = "2.1", features = ["pkcs8", "pem"] }
+chacha20poly1305 = "0.10"
+rand = "0.8"
+
+# Storage, Search & Local ONNX
+rusqlite = { version = "0.32", features = ["bundled", "modern_sqlite"] }
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["load-dynamic", "api-24"] }
+tokenizers = { version = "0.21.4", default-features = false, features = ["fancy-regex"] }
+
+# Tracing
+tracing = "0.1"
+
+# Internal workspace crates
+weft-core = { path = "crates/weft-core" }
+weft-storage = { path = "crates/weft-storage" }
+weft-memory = { path = "crates/weft-memory" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

@@ -1,0 +1,42 @@
+{
+  "name": "memoweft-mcp",
+  "version": "3.1.3",
+  "description": "Pure-Rust local-first long-term memory MCP server (SQLite WAL/FTS5 + local 300M CPU ONNX, zero write-time LLM calls, 9-tool security whitelist).",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "memoweft",
+    "memory",
+    "long-term-memory",
+    "ai-agent",
+    "sqlite",
+    "local-first",
+    "claude-code",
+    "cursor"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "memoweft-mcp": "bin/memoweft-mcp.mjs"
+  },
+  "files": [
+    "bin/memoweft-mcp.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/memoweft/MemoWeft.git"
+  },
+  "homepage": "https://memoweft.com/memoweft.html",
+  "bugs": {
+    "url": "https://github.com/memoweft/MemoWeft/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

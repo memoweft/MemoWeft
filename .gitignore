@@ -1,0 +1,30 @@
+# Rust
+/target/
+
+# Node / npm
+node_modules/
+*.tgz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local databases, models, secrets & scratch
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+.env
+.env.*
+!.env.example
+.local/
+.tmp/
+benchmarks/longmemeval-s/datasets/
+benchmarks/longmemeval-s/work/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
