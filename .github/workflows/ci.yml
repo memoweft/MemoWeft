@@ -54,10 +54,13 @@ jobs:
       - name: Syntax check launcher & Claude Code integration
         run: |
           node --check packages/memoweft-mcp/bin/memoweft-mcp.mjs
+          node --check packages/memoweft-mcp/bin/setup-embeddings.mjs
           node --check integrations/claude-code/hooks/memoweft-autosave.mjs
           node --check integrations/claude-code/install.mjs
-      - name: Run Claude Code integration unit tests
-        run: node --test integrations/claude-code/tests/autosave-hook.test.mjs
+      - name: Run launcher & Claude Code integration unit tests
+        run: |
+          node --test packages/memoweft-mcp/tests/setup-embeddings.test.mjs
+          node --test integrations/claude-code/tests/autosave-hook.test.mjs
       - name: Verify MCP Registry server.json consistency
         run: |
           node -e "

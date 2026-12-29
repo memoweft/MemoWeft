@@ -124,8 +124,15 @@ async function ensureBinary() {
 }
 
 async function main() {
+  const cliArgs = process.argv.slice(2);
+  if (cliArgs[0] === 'setup-embeddings') {
+    const { runSetupCli } = await import('./setup-embeddings.mjs');
+    const code = await runSetupCli(cliArgs.slice(1));
+    process.exit(code);
+  }
+
   const binPath = await ensureBinary();
-  const child = spawn(binPath, process.argv.slice(2), {
+  const child = spawn(binPath, cliArgs, {
     stdio: 'inherit',
     windowsHide: true,
   });

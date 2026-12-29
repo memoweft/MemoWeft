@@ -212,15 +212,32 @@ pub fn discover_model_dir(data_dir: Option<&Path>) -> Option<PathBuf> {
     discover_model_spec_and_dir(data_dir).map(|(dir, _)| dir)
 }
 
+pub fn platform_ort_dylib_names() -> &'static [&'static str] {
+    #[cfg(target_os = "windows")]
+    {
+        &["onnxruntime.dll"]
+    }
+    #[cfg(target_os = "macos")]
+    {
+        &["libonnxruntime.dylib"]
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        &["libonnxruntime.so"]
+    }
+}
+
 pub fn discover_ort_dylib_in(
     env_dlls: &[PathBuf],
     model_dir: &Path,
     data_dir: Option<&Path>,
     exe_dir: Option<&Path>,
 ) -> Option<PathBuf> {
-    let mut candidates: Vec<PathBuf> = env_dlls.to_vec();
-    candidates.push(model_dir.join("onnxruntime.dll"));
-    if let Some(parent) = model_dir.parent() { candidates.push(parent.join("onnxruntime.dll")); }
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    dirs.push(model_dir.to_path_buf());
+    if let Some(parent) = model_dir.parent() {
+        dirs.push(parent.to_path_buf());
+    }
     if let Some(dd) = data_dir {
         for rel in [
             dd.join("models").join(GEMMA_Q4_DIR_NAME),
@@ -228,7 +245,7 @@ pub fn discover_ort_dylib_in(
             dd.join("models"),
             dd.to_path_buf(),
         ] {
-            candidates.push(rel.join("onnxruntime.dll"));
+            dirs.push(rel);
         }
     }
     if let Some(dir) = exe_dir {
@@ -242,7 +259,14 @@ pub fn discover_ort_dylib_in(
             dir.join("models").join(E5_SMALL_DIR_NAME),
             dir.join("models"),
         ] {
-            candidates.push(rel.join("onnxruntime.dll"));
+            dirs.push(rel);
+        }
+    }
+
+    let mut candidates: Vec<PathBuf> = env_dlls.to_vec();
+    for dir in dirs {
+        for name in platform_ort_dylib_names() {
+            candidates.push(dir.join(name));
         }
     }
     candidates.into_iter().find(|p| p.is_file() && !p.parent().is_some_and(is_downloading_dir))
@@ -257,4 +281,37 @@ pub fn discover_ort_dylib(model_dir: &Path, data_dir: Option<&Path>) -> Option<P
     }
     let exe_dir = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf));
     discover_ort_dylib_in(&env_dlls, model_dir, data_dir, exe_dir.as_deref())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn discovers_platform_ort_dylib_and_respects_downloading_sentinel() {
+        let base = std::env::temp_dir().join(format!(
+            "memoweft-ort-discover-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        ));
+        let model_dir = base.join("models").join(GEMMA_Q4_DIR_NAME);
+        std::fs::create_dir_all(&model_dir).unwrap();
+
+        let dylib_name = platform_ort_dylib_names()[0];
+        let dylib_path = model_dir.join(dylib_name);
+        std::fs::write(&dylib_path, b"placeholder").unwrap();
+
+        assert_eq!(
+            discover_ort_dylib_in(&[], &model_dir, Some(&base), None),
+            Some(dylib_path.clone())
+        );
+
+        let sentinel = model_dir.join(".downloading");
+        std::fs::write(&sentinel, b"1").unwrap();
+        assert_eq!(discover_ort_dylib_in(&[], &model_dir, Some(&base), None), None);
+
+        let _ = std::fs::remove_dir_all(&base);
+    }
 }

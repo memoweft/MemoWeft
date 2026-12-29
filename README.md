@@ -65,7 +65,19 @@ Add to `.cursor/mcp.json` or `claude_desktop_config.json` (use `--tier local` fo
 }
 ```
 
-> **Optional local embeddings**: Place `embeddinggemma-300m-q4` (ONNX + tokenizer) and `onnxruntime` under `<data-dir>/models/embeddinggemma-300m-q4/` for full hybrid vector + lexical search. Without it, Memoweft runs out of the box on pure SQLite FTS5 + association graph.
+### Enable Full Hybrid Semantic Recall (Optional, 1 Command)
+
+Out of the box (zero model downloads), `memoweft-mcp` runs in **Lexical Mode** (pure SQLite FTS5 + association graph): instant setup for keywords, project/branch names, ports, dates, and entities, but it will not match zero-lexical-overlap paraphrases (e.g. searching *"audit frequency"* against *"weekly health check"*).
+
+To enable the full **Hybrid Mode** (SQLite FTS5 + local 300M CPU ONNX `embeddinggemma-300m-q4`, ~217 MB, SHA-256 verified, used in the 92.8% LongMemEval-S benchmark):
+
+```bash
+# Downloads embeddinggemma-300m-q4 (model_q4.onnx + model_q4.onnx_data + tokenizer.json)
+# and ONNX Runtime v1.24.4 into <data-dir>/models/embeddinggemma-300m-q4/
+npx -y memoweft-mcp setup-embeddings --data-dir "$HOME/.memoweft"
+
+# Optional mirror (e.g. mainland China): pass --hf-endpoint https://hf-mirror.com
+```
 
 ---
 
@@ -144,7 +156,9 @@ benchmarks/
 
 ## Benchmarks
 
-Evaluated on all **500 questions** of `LongMemEval-S Cleaned` (~48 sessions / ~115k tokens per question, neutral `session_001..` IDs) with **0 write-time LLM calls** (`cognitiveEvolution: "disabled"`), `gemini-helium` (`low` thinking) as reader, and verbatim **`gpt-4o-2024-08-06`** (`temperature=0, max_tokens=10`) following [`xiaowu0162/LongMemEval`](https://github.com/xiaowu0162/LongMemEval).
+Evaluated on all **500 questions** of `LongMemEval-S Cleaned` (~48 sessions / ~115k tokens per question, neutral `session_001..` IDs) with **0 write-time LLM calls** (`cognitiveEvolution: "disabled"`), **Hybrid Mode enabled** (SQLite FTS5 + optional local 300M CPU ONNX `embeddinggemma-300m-q4`), `gemini-helium` (`low` thinking) as reader, and verbatim **`gpt-4o-2024-08-06`** (`temperature=0, max_tokens=10`) following [`xiaowu0162/LongMemEval`](https://github.com/xiaowu0162/LongMemEval).
+
+> **Retrieval mode boundary**: The `92.0%` / `92.8%` scores below run with the optional local ONNX embedding model enabled (`npx -y memoweft-mcp setup-embeddings`). Without ONNX, Memoweft runs out of the box on pure SQLite FTS5 + association graph — reliable for lexical/entity matches, but not intended for zero-lexical-overlap semantic paraphrases.
 
 **Every single prediction, tool trace, official judge verdict, and evaluation script is published in [`benchmarks/longmemeval-s/`](./benchmarks/longmemeval-s/README.md) for independent auditing and reproduction.**
 
