@@ -144,6 +144,6 @@ async function main() {
 
 main().catch((err) => {
   logErr(err instanceof Error ? err.message : String(err));
-  logErr('Fallback: build from source via `cargo build --release -p memoweft-mcp` (https://github.com/memoweft/M-Weft).');
+  logErr('Fallback: build from source via `cargo build --release -p memoweft-mcp` (https://github.com/memoweft/MemoWeft).');
   process.exit(1);
 });

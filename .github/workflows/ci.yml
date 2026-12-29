@@ -22,6 +22,13 @@ jobs:
         run: cargo test --workspace
       - name: Build release binaries
         run: cargo build --release -p memoweft-mcp -p memoweft-bench
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Run Claude Code hook E2E tests against release memoweft-mcp
+        env:
+          MEMOWEFT_REQUIRE_E2E: '1'
+        run: node --test integrations/claude-code/tests/autosave-hook.test.mjs
 
   rust-test-macos:
     name: Rust test (macos-latest, advisory)
@@ -44,8 +51,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - name: Syntax check launcher
-        run: node --check packages/memoweft-mcp/bin/memoweft-mcp.mjs
+      - name: Syntax check launcher & Claude Code integration
+        run: |
+          node --check packages/memoweft-mcp/bin/memoweft-mcp.mjs
+          node --check integrations/claude-code/hooks/memoweft-autosave.mjs
+          node --check integrations/claude-code/install.mjs
+      - name: Run Claude Code integration unit tests
+        run: node --test integrations/claude-code/tests/autosave-hook.test.mjs
 
   ci-gate:
     name: CI Gate

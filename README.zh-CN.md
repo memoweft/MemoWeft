@@ -31,10 +31,15 @@
 ### Claude Code
 
 ```bash
-# --tier cloud 会阻止云端模型读取本地私有记忆与自动识别出的凭据/密钥
+# 1. 注册纯 Rust MCP Server（--tier cloud 会阻止云端模型读取本地私有记忆与自动识别出的凭据/密钥）
 claude mcp add memoweft -- npx -y memoweft-mcp \
   --data-dir "$HOME/.memoweft" --owner "$USER" --tier cloud
+
+# 2. （可选）安装自动保存 Hook + 检索 Skill，突破 Claude Code 默认 30 天会话清理
+node integrations/claude-code/install.mjs
 ```
+
+> **告别 30 天会话过期**：[`integrations/claude-code/`](./integrations/claude-code/README.md) 提供零依赖 `UserPromptSubmit` 自动保存 Hook（非阻塞、stdout 严格为空、`originId` 幂等去重、自动将检测到的密码/密钥降级为仅本地可读）及配套 `SKILL.md`。
 
 ### Cursor / Claude Desktop / Codex CLI
 
@@ -107,6 +112,8 @@ crates/
 └── memoweft-bench   独立 JSONL stdio 评测桥接二进制（用于复现基准）
 packages/
 └── memoweft-mcp     零配置 `npx -y memoweft-mcp` 启动包
+integrations/
+└── claude-code      零依赖 Claude Code 自动保存 Hook、`SKILL.md`、幂等安装脚本与端到端测试
 benchmarks/
 ├── memoweft-3.1.3-longmemeval-s.json      500 题汇总数据与配对 McNemar 检验
 └── longmemeval-s/
