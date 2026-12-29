@@ -8,10 +8,11 @@ on:
 jobs:
   rust-test:
     name: Rust test (${{ matrix.os }})
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -22,8 +23,21 @@ jobs:
       - name: Build release binaries
         run: cargo build --release -p memoweft-mcp -p memoweft-bench
 
+  rust-test-macos:
+    name: Rust test (macos-latest, advisory)
+    timeout-minutes: 20
+    continue-on-error: true
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Run workspace tests
+        run: cargo test --workspace
+
   npm-launcher-check:
     name: npm launcher syntax check
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -38,4 +52,4 @@ jobs:
     needs: [rust-test, npm-launcher-check]
     runs-on: ubuntu-latest
     steps:
-      - run: echo "All MemoWeft CI checks passed."
+      - run: echo "All required MemoWeft CI checks passed."

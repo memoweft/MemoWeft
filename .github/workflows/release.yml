@@ -17,6 +17,7 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.asset }}
+    timeout-minutes: 25
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
